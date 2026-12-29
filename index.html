@@ -2442,15 +2442,9 @@ img.ghs-frame {
             <input type="text" id="pg-matnr" placeholder="z. B. 100234" aria-label="Materialnummer" hidden>
           </div>
         </div>
-        <div class="grid grid-cols-2 pair">
-          <div>
-            <label for="pg-date">Datum</label>
-            <input type="text" id="pg-date" placeholder="z. B. 14.03.2027">
-          </div>
-          <div>
-            <label for="pg-time">Uhrzeit</label>
-            <input type="text" id="pg-time" placeholder="z. B. 14:30">
-          </div>
+        <div>
+          <label for="pg-date">Datum/Uhrzeit</label>
+          <input type="text" id="pg-date" placeholder="z. B. 14.03.2027 14:30">
         </div>
         <div>
           <label for="pg-sampler">Probenehmer</label>
@@ -5772,7 +5766,7 @@ function wireFooter(prefix, onChange) {
             charge: optional('charge'), matnr: optional('matnr'),
             location: document.getElementById('pg-location').value,
             sampler: document.getElementById('pg-sampler').value,
-            date: byId('pg-date').value, time: byId('pg-time').value,
+            date: byId('pg-date').value,
             textCase: document.getElementById('pg-textCase').value,
             signal: document.getElementById('pg-signal').value,
             sSize: parseInt(document.getElementById('pg-substanceSize').value) || 14,
@@ -5857,7 +5851,7 @@ function wireFooter(prefix, onChange) {
         const rows=[[['Probenahmestelle',applyTextCase(cfg.location,cfg.textCase),0,wide,width]]];
         if (cfg.charge !== null) rows.push([['Charge',cfg.charge,0,wide,width]]);
         if (cfg.matnr !== null) rows.push([['Material-Nr.',cfg.matnr,0,wide,width]]);
-        rows.push([['Datum',cfg.date,0,8.8,25.6],['Uhrzeit',cfg.time,26.8,36,width]]);
+        rows.push([['Datum/Uhrzeit',cfg.date,0,wide,width]]);
         rows.push([['Probenehmer',applyTextCase(cfg.sampler,cfg.textCase),0,wide,width]]);
         // Die Probenahmestelle steht direkt oben, die übrigen Zeilen verteilen sich gleichmäßig bis unten.
         const step=Math.min(6.6,(bottom-top)/rows.length);
@@ -5884,7 +5878,7 @@ function wireFooter(prefix, onChange) {
     }
 
     ['pg-arrange','pg-substance','pg-substanceSize','pg-location','pg-sampler','pg-detailSize',
-     'pg-date','pg-time','pg-charge','pg-matnr','pg-signal','pg-textCase',
+     'pg-date','pg-charge','pg-matnr','pg-signal','pg-textCase',
      'pg-betrieb','pg-abteilung','pg-name','pg-telefon']
         .forEach(id => document.getElementById(id).addEventListener('input', updatePreview));
     headEnable.addEventListener('change', () => {
@@ -28179,6 +28173,8 @@ Industrie|Palatinol · Weichmacher|Hexamoll DINCH;Palatinol 10-P;Palatinol AH;Pa
   function loadState(key, saved) {
     const state = JSON.parse(JSON.stringify(saved)), own = labelStates.get(key);
     if (state.fields) {
+      // Ältere gespeicherte Proben hatten Datum und Uhrzeit in zwei Feldern.
+      if (state.fields['pg-time']) state.fields['pg-date'] = [state.fields['pg-date'],state.fields['pg-time']].filter(Boolean).join(' ');
       const buttons = buttonsOf(key);
       for (const button of buttons.values()) if (button.dataset.file && isOn(button)) button.click();
       for (const file of state.picks || []) [...buttons.values()].find(button => button.dataset.file === file)?.click();
